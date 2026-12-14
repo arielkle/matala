@@ -91,7 +91,24 @@
 
   footer{text-align:center;color:var(--muted);font-size:.9rem;padding:0 20px 20px}
 
+  /* Deadline + countdown */
+  .deadline{background:linear-gradient(135deg,#2a1d6e,#3d3aa8);color:#fff;border-radius:16px;padding:18px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .deadline h2{margin:0;font-size:1.05rem;font-weight:700;opacity:.85}
+  .deadline .date{margin:2px 0 0;font-size:1.45rem;font-weight:800;color:#fff}
+  .clock{display:flex;gap:8px;direction:rtl}
+  .clock div{min-width:68px;text-align:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    border-radius:12px;padding:8px 6px}
+  .clock b{display:block;font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+  .clock small{font-size:.85rem;opacity:.85}
+  .deadline.over .clock{display:none}
+  .over-msg{display:none;font-size:1.2rem;font-weight:800}
+  .deadline.over .over-msg{display:block}
+  .due{display:inline-block;margin-top:8px;background:var(--accent-soft);color:var(--ink);border-radius:999px;
+    padding:4px 12px;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
+
   @media (max-width:640px){
+    .clock{width:100%}.clock div{flex:1;min-width:0}.clock b{font-size:1.5rem}
     nav button .t{display:none}
     .hero .body{padding:18px}
     .frame{height:calc(100vh - 200px);min-height:480px}
@@ -122,6 +139,19 @@
       <div class="body">
         <h1 id="intro-title">ברוכים הבאים למטלה האסינכרונית</h1>
         <p>את המטלה עושים בזמנכם, בשלושה שלבים. עוברים ביניהם בכפתורים למעלה או בכפתור "הבא" בתחתית כל שלב.</p>
+        <div class="deadline" id="deadline" role="timer" aria-live="off">
+          <div>
+            <h2>מועד ההגשה</h2>
+            <p class="date">יום ראשון, 27.12.26 בשעה 23:59</p>
+          </div>
+          <div class="clock" aria-label="זמן שנותר עד מועד ההגשה">
+            <div><b data-u="d">0</b><small>ימים</small></div>
+            <div><b data-u="h">00</b><small>שעות</small></div>
+            <div><b data-u="m">00</b><small>דקות</small></div>
+            <div><b data-u="s">00</b><small>שניות</small></div>
+          </div>
+          <p class="over-msg">מועד ההגשה עבר</p>
+        </div>
         <ol class="steps">
           <li><span class="num">1</span><div><b>פתיחה</b><small>קוראים את ההנחיות בעמוד זה.</small></div></li>
           <li><span class="num">2</span><div><b>המשימה</b><small>עובדים בכלי יצירת הסיפור המוטמע באתר.</small></div></li>
@@ -159,6 +189,7 @@
       <div>
         <h2 id="submit-title">שלב 3: הגשת המטלה</h2>
         <p>לחצו על "+" בלוח, צרפו את התוצר שלכם וכתבו את שמכם.</p>
+        <span class="due">מועד ההגשה: 27.12.26 בשעה 23:59 · <span id="due-left"></span></span>
       </div>
       <a class="btn ghost" href="https://padlet.com/arielkle/breakout-room/65XOvBYLVwJMqGBQ-e3JNXQkkAeA3bErY" target="_blank" rel="noopener">פתיחת הפדלט בחלון נפרד ↗</a>
     </div>
@@ -196,6 +227,31 @@
     if (location.hash !== "#" + b.dataset.go) location.hash = b.dataset.go; else show(b.dataset.go);
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+  // Countdown to the deadline: 27.12.2026 23:59 Israel time (UTC+2 in winter)
+  {
+    const deadline = new Date("2026-12-27T23:59:00+02:00").getTime();
+    const box = document.getElementById("deadline");
+    const left = document.getElementById("due-left");
+    const pad = n => String(n).padStart(2, "0");
+    const tick = () => {
+      const ms = deadline - Date.now();
+      if (ms <= 0) {
+        box.classList.add("over");
+        left.textContent = "מועד ההגשה עבר";
+        clearInterval(timer);
+        return;
+      }
+      const t = Math.floor(ms / 1000);
+      const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+      box.querySelector('[data-u="d"]').textContent = d;
+      box.querySelector('[data-u="h"]').textContent = pad(h);
+      box.querySelector('[data-u="m"]').textContent = pad(m);
+      box.querySelector('[data-u="s"]').textContent = pad(s);
+      left.textContent = `נותרו ${d} ימים, ${pad(h)}:${pad(m)}:${pad(s)}`;
+    };
+    const timer = setInterval(tick, 1000);
+    tick();
+  }
   window.addEventListener("hashchange", () => show(location.hash.slice(1)));
   show(location.hash.slice(1));
 </script>
