@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מטלה אסינכרונית</title>
+<meta name="description" content="מטלה אסינכרונית למורים משתלמים: פתיחה, משימה והגשה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
+<style>
+  :root{
+    --bg:#f3f0fb; --surface:#ffffff; --ink:#1e1846; --muted:#5d5880; --line:#e1dcf2;
+    --accent:#6a3fd1; --accent-2:#3d6ee0; --accent-soft:#ece6fb;
+    --shadow:0 2px 4px rgba(30,24,70,.06),0 14px 40px rgba(60,40,140,.12);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Assistant","Arial Hebrew",Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #e2d8ff 0%, transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, #d9e6ff 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink); line-height:1.6;
+    display:flex; flex-direction:column; min-height:100vh;
+  }
+
+  /* Header + step navigation */
+  header{
+    position:sticky; top:0; z-index:10;
+    background:rgba(255,255,255,.82); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:1.15rem;margin-inline-end:auto;display:flex;align-items:center;gap:8px}
+  .brand span{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:1rem}
+  nav ol{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+  nav button{
+    font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;
+    display:flex;align-items:center;gap:8px;
+    border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    padding:7px 14px;border-radius:999px;transition:.15s;
+  }
+  nav button .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent);font-size:.85rem}
+  nav button:hover{border-color:var(--accent);color:var(--ink)}
+  nav button[aria-current="step"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  nav button[aria-current="step"] .n{background:#fff;color:var(--accent)}
+  nav button:focus-visible,.btn:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+
+  main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:24px 20px 32px}
+  section[hidden]{display:none}
+  section{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+
+  /* Part 1: cover */
+  .hero img{display:block;width:100%;height:auto;aspect-ratio:1672/941;object-fit:cover}
+  .hero .body{padding:24px 28px 28px;display:grid;gap:18px}
+  .hero h1{margin:0;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.2}
+  .hero p{margin:0;color:var(--muted);font-size:1.1rem;max-width:70ch}
+  .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .steps li{background:var(--accent-soft);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+  .steps b{display:block}
+  .steps .num{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+    background:var(--accent);color:#fff;font-weight:800}
+  .steps small{color:var(--muted);font-size:.95rem}
+
+  .btn{
+    font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;text-decoration:none;
+    display:inline-flex;align-items:center;gap:8px;
+    border:0;border-radius:12px;padding:11px 22px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+    box-shadow:0 6px 18px rgba(106,63,209,.3);transition:transform .15s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn.ghost{background:var(--surface);color:var(--accent);border:1px solid var(--line);box-shadow:none}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+  /* Parts 2–3: embeds */
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .head h2{margin:0;font-size:1.6rem;line-height:1.2}
+  .head p{margin:4px 0 0;color:var(--muted)}
+  .frame{position:relative;height:calc(100vh - 230px);min-height:560px}
+  .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  .foot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+  footer{text-align:center;color:var(--muted);font-size:.9rem;padding:0 20px 20px}
+
+  @media (max-width:640px){
+    nav button .t{display:none}
+    .hero .body{padding:18px}
+    .frame{height:calc(100vh - 200px);min-height:480px}
+  }
+  @media (prefers-reduced-motion:reduce){section{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand"><span aria-hidden="true">🎓</span> מטלה אסינכרונית</div>
+    <nav aria-label="שלבי המטלה">
+      <ol>
+        <li><button type="button" data-go="intro"><span class="n">1</span><span class="t">פתיחה</span></button></li>
+        <li><button type="button" data-go="task"><span class="n">2</span><span class="t">המשימה</span></button></li>
+        <li><button type="button" data-go="submit"><span class="n">3</span><span class="t">הגשה</span></button></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Part 1: cover -->
+  <section id="intro" aria-labelledby="intro-title">
+    <div class="card hero">
+      <img src="cover.webp" alt="מחשב נייד על שולחן עבודה, ועל המסך הכותרת 'מטלה אסינכרונית' לצד כובע סיום וסמלי וידאו, ספר, לחיצה ורשימת משימות">
+      <div class="body">
+        <h1 id="intro-title">ברוכים הבאים למטלה האסינכרונית</h1>
+        <p>את המטלה עושים בזמנכם, בשלושה שלבים. עוברים ביניהם בכפתורים למעלה או בכפתור "הבא" בתחתית כל שלב.</p>
+        <ol class="steps">
+          <li><span class="num">1</span><div><b>פתיחה</b><small>קוראים את ההנחיות בעמוד זה.</small></div></li>
+          <li><span class="num">2</span><div><b>המשימה</b><small>עובדים בכלי יצירת הסיפור המוטמע באתר.</small></div></li>
+          <li><span class="num">3</span><div><b>הגשה</b><small>מעלים את התוצר ללוח הפדלט.</small></div></li>
+        </ol>
+        <div class="actions">
+          <button class="btn" type="button" data-go="task">מתחילים במשימה ←</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Part 2: the task -->
+  <section id="task" aria-labelledby="task-title" hidden>
+    <div class="head">
+      <div>
+        <h2 id="task-title">שלב 2: המשימה</h2>
+        <p>בצעו את המשימה בחלון שלהלן. בסיום, שמרו את התוצר ועברו להגשה.</p>
+      </div>
+      <a class="btn ghost" href="https://arielkle.github.io/creating_story/" target="_blank" rel="noopener">פתיחה בחלון נפרד ↗</a>
+    </div>
+    <div class="card frame">
+      <iframe data-src="https://arielkle.github.io/creating_story/" title="משימה: יצירת סיפור"
+        allow="clipboard-read; clipboard-write; fullscreen; microphone; camera" loading="lazy"></iframe>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" type="button" data-go="intro">→ חזרה לפתיחה</button>
+      <button class="btn" type="button" data-go="submit">סיימתי, להגשה ←</button>
+    </div>
+  </section>
+
+  <!-- Part 3: submission -->
+  <section id="submit" aria-labelledby="submit-title" hidden>
+    <div class="head">
+      <div>
+        <h2 id="submit-title">שלב 3: הגשת המטלה</h2>
+        <p>לחצו על "+" בלוח, צרפו את התוצר שלכם וכתבו את שמכם.</p>
+      </div>
+      <a class="btn ghost" href="https://padlet.com/arielkle/breakout-room/65XOvBYLVwJMqGBQ-e3JNXQkkAeA3bErY" target="_blank" rel="noopener">פתיחת הפדלט בחלון נפרד ↗</a>
+    </div>
+    <div class="card frame">
+      <iframe data-src="https://padlet.com/arielkle/breakout-room/65XOvBYLVwJMqGBQ-e3JNXQkkAeA3bErY" title="לוח הגשה בפדלט"
+        allow="camera; microphone; geolocation; display-capture; clipboard-write; fullscreen" loading="lazy"></iframe>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" type="button" data-go="task">→ חזרה למשימה</button>
+    </div>
+  </section>
+</main>
+
+<footer>נבנה עבור המורים המשתלמים · אריאל קלפנר</footer>
+
+<script>
+  const ids = ["intro", "task", "submit"];
+  function show(id) {
+    if (!ids.includes(id)) id = "intro";
+    ids.forEach(s => {
+      const sec = document.getElementById(s);
+      sec.hidden = s !== id;
+      // load each embed only the first time its step is opened
+      if (s === id) sec.querySelectorAll("iframe[data-src]").forEach(f => {
+        f.src = f.dataset.src; f.removeAttribute("data-src");
+      });
+    });
+    document.querySelectorAll("nav button").forEach(b => {
+      if (b.dataset.go === id) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-go]");
+    if (!b) return;
+    if (location.hash !== "#" + b.dataset.go) location.hash = b.dataset.go; else show(b.dataset.go);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+</script>
+</body>
+</html>
